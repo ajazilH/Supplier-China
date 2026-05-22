@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sino Source - AI Chinese Supplier Finder</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Particle Background -->
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <div class="logo-icon">
+          <i class="fa-solid fa-microchip" style="color: #000; font-size: 16px;"></i>
+        </div>
+        <div>
+          <h1 class="logo-text" id="logoText">SINO SOURCE</h1>
+          <div class="logo-sub" id="logoSub">AI SUPPLIER FINDER</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="lang-switcher">
+          <select id="languageSelect">
+            <option value="en">English</option>
+            <option value="id">Bahasa Indonesia</option>
+            <option value="zh">中文</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-wrapper">
+    
+    <!-- Sticky Search Area -->
+    <div class="search-sticky-container">
+      <div class="search-bar-row">
+        <div class="search-input-wrapper">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search suppliers by product keywords (e.g. phone cases, hoodies)...">
+          <!-- Autocomplete Dropdown -->
+          <div id="autocompleteDropdown" class="autocomplete-dropdown"></div>
+        </div>
+        <button id="searchBtn" class="search-btn">SEARCH</button>
+      </div>
+
+      <!-- Trending Section -->
+      <div class="trending-row">
+        <span id="lblTrending">Trending Searches:</span>
+        <div id="trendingPills" class="trending-row" style="margin-top: 0; display: inline-flex; gap: 8px;">
+          <!-- JS Populated -->
+        </div>
+      </div>
+
+      <!-- Category Navigation Grid -->
+      <div class="category-row-wrapper">
+        <div class="category-grid" id="categoryGrid">
+          <div class="category-card active" data-category="all">
+            <i class="fa-solid fa-border-all category-icon"></i>
+            <span class="category-name" data-i18n="cat_all">All Categories</span>
+          </div>
+          <div class="category-card" data-category="electronics">
+            <i class="fa-solid fa-laptop-code category-icon"></i>
+            <span class="category-name" data-i18n="cat_electronics">Electronics</span>
+          </div>
+          <div class="category-card" data-category="textile">
+            <i class="fa-solid fa-shirt category-icon"></i>
+            <span class="category-name" data-i18n="cat_textile">Textiles</span>
+          </div>
+          <div class="category-card" data-category="packaging">
+            <i class="fa-solid fa-box-open category-icon"></i>
+            <span class="category-name" data-i18n="cat_packaging">Packaging</span>
+          </div>
+          <div class="category-card" data-category="furniture">
+            <i class="fa-solid fa-couch category-icon"></i>
+            <span class="category-name" data-i18n="cat_furniture">Furniture</span>
+          </div>
+          <div class="category-card" data-category="machinery">
+            <i class="fa-solid fa-gears category-icon"></i>
+            <span class="category-name" data-i18n="cat_machinery">Machinery</span>
+          </div>
+          <div class="category-card" data-category="medical">
+            <i class="fa-solid fa-kit-medical category-icon"></i>
+            <span class="category-name" data-i18n="cat_medical">Medical</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar Filters -->
+    <aside class="sidebar-filters">
+      <h3 class="filter-section-title" data-i18n="filtersTitle">Advanced Filters</h3>
+      
+      <!-- Price Range Slider -->
+      <div class="filter-section">
+        <div class="filter-section-title" data-i18n="priceSlider">Price Range (USD)</div>
+        <input type="range" id="priceRange" min="0.01" max="500" step="0.5" value="500">
+        <div class="range-inputs">
+          <span>$0.01</span>
+          <span id="priceVal">$500.00</span>
+        </div>
+      </div>
+
+      <!-- MOQ Range Slider -->
+      <div class="filter-section">
+        <div class="filter-section-title" data-i18n="moqSlider">Max MOQ (units)</div>
+        <input type="range" id="moqRange" min="1" max="10000" step="50" value="10000">
+        <div class="range-inputs">
+          <span>1 pcs</span>
+          <span id="moqVal">10,000 pcs</span>
+        </div>
+      </div>
+
+      <!-- Lead Time Range Slider -->
+      <div class="filter-section">
+        <div class="filter-section-title" data-i18n="leadTimeSlider">Max Lead Time (days)</div>
+        <input type="range" id="leadTimeRange" min="1" max="30" step="1" value="30">
+        <div class="range-inputs">
+          <span>1 day</span>
+          <span id="leadTimeVal">30 days</span>
+        </div>
+      </div>
+
+      <!-- Rating selection -->
+      <div class="filter-section">
+        <div class="filter-section-title" data-i18n="minRating">Minimum Rating</div>
+        <select id="ratingFilter" class="select-filter">
+          <option value="0">⭐ All Ratings</option>
+          <option value="4.5">⭐ 4.5+</option>
+          <option value="4.7">⭐ 4.7+</option>
+          <option value="4.8">⭐ 4.8+</option>
+          <option value="4.9">⭐ 4.9</option>
+        </select>
+      </div>
+
+      <!-- Certifications -->
+      <div class="filter-section">
+        <div class="filter-section-title" data-i18n="certifications">Certifications</div>
+        <div class="checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" class="cert-checkbox" value="CE"> CE
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" class="cert-checkbox" value="FDA"> FDA
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" class="cert-checkbox" value="RoHS"> RoHS
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" class="cert-checkbox" value="ISO9001"> ISO 9001
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" class="cert-checkbox" value="OEKO-TEX"> OEKO-TEX
+          </label>
+        </div>
+      </div>
+
+      <!-- Province / Location Selector -->
+      <div class="filter-section">
+        <div class="filter-section-title" data-i18n="location">Province / City</div>
+        <select id="locationFilter" class="select-filter">
+          <option value="all">🌐 All Regions</option>
+          <option value="Guangdong">Guangdong (Shenzhen, Guangzhou, Foshan)</option>
+          <option value="Zhejiang">Zhejiang (Ningbo, Hangzhou, Yiwu)</option>
+          <option value="Fujian">Fujian (Xiamen, Quanzhou)</option>
+          <option value="Jiangsu">Jiangsu (Wuxi, Suzhou)</option>
+          <option value="Shandong">Shandong (Jinan)</option>
+          <option value="Hebei">Hebei (Shijiazhuang)</option>
+        </select>
+      </div>
+
+      <!-- Trade Assurance Toggle -->
+      <div class="filter-section">
+        <div class="toggle-switch-wrapper">
+          <span class="checkbox-label" style="font-weight: 500;" data-i18n="tradeAssurance">Trade Assurance Only</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="tradeAssuranceFilter">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Online Status Toggle -->
+      <div class="filter-section">
+        <div class="toggle-switch-wrapper">
+          <span class="checkbox-label" style="font-weight: 500;" data-i18n="onlineOnly">Online Now / Today Only</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="onlineFilter">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <button id="resetFiltersBtn" class="reset-filters-btn" data-i18n="resetFilters">Reset Filters</button>
+
+      <!-- Sourcing Shortlist Sidebar -->
+      <div class="shortlist-sidebar">
+        <h3 class="filter-section-title" style="display: flex; justify-content: space-between; align-items: center;">
+          <span data-i18n="shortlistTitle">Sourcing Shortlist</span>
+          <i class="fa-solid fa-heart" style="color: var(--accent-pink);"></i>
+        </h3>
+        <div id="shortlistItems" class="shortlist-list">
+          <!-- Populated by JS -->
+          <div style="font-size: 12px; color: var(--text-muted); text-align: center; padding: 12px 0;" data-i18n="shortlistEmpty">
+            Your shortlist is empty. Click the heart icon on any card to add.
+          </div>
+        </div>
+        <div class="shortlist-actions" id="shortlistActionContainer" style="display: none;">
+          <div class="shortlist-sub-actions">
+            <button id="exportCsvBtn" class="shortlist-btn shortlist-btn-secondary" data-i18n="exportCsv">Export CSV</button>
+            <button id="exportPdfBtn" class="shortlist-btn shortlist-btn-secondary" data-i18n="exportPdf">Export PDF</button>
+          </div>
+          <button id="clearShortlistBtn" class="shortlist-btn shortlist-btn-secondary" style="margin-top: 8px; width: 100%;" data-i18n="clearShortlist">Clear Shortlist</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Listings / Main Column -->
+    <section class="listings-column">
+      
+      <!-- AI Sourcing Match Insight Banner -->
+      <div id="aiInsightBanner" class="ai-insight-banner">
+        <div class="ai-insight-title">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span data-i18n="aiInsightTitle">AI Sourcing Match Insight</span>
+        </div>
+        <div id="aiInsightText" class="ai-insight-body">
+          <!-- Localized AI Sourcing Insight will go here -->
+        </div>
+        <div id="aiInsightWatchList" class="ai-insight-watch">
+          <!-- Watch list points -->
+        </div>
+      </div>
+
+      <!-- Listings Header -->
+      <div class="listings-header">
+        <div class="listings-info" id="listingsCountInfo">
+          <span id="activeCount">0</span> <span data-i18n="activeSuppliers">Active Suppliers</span>
+        </div>
+        <div class="view-toggles">
+          <button id="gridToggleBtn" class="view-toggle-btn active">
+            <i class="fa-solid fa-table-cells-large"></i>
+            <span data-i18n="gridView">Grid View</span>
+          </button>
+          <button id="mapToggleBtn" class="view-toggle-btn">
+            <i class="fa-solid fa-map-location-dot"></i>
+            <span data-i18n="mapView">Map View</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Views Container -->
+      <div class="views-container">
+        
+        <!-- Grid View Panel -->
+        <div id="gridViewPanel" class="grid-view-panel">
+          <!-- Supplier Cards go here -->
+        </div>
+
+        <!-- Map View Panel -->
+        <div id="mapViewPanel" class="map-view-panel">
+          <div class="map-layout-grid">
+            <!-- China Map Box -->
+            <div class="china-map-container">
+              <div class="map-svg-wrapper" id="chinaMapContainer">
+                <svg class="map-svg" viewBox="0 0 1000 700" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Abstract stylized outline of China map -->
+                  <path class="map-province-path" d="M 230,220 L 330,170 L 450,150 L 520,200 L 610,210 L 640,150 L 720,120 L 780,180 L 760,250 L 820,260 L 880,310 L 920,400 L 940,430 L 910,480 L 900,530 L 920,570 L 870,610 L 840,610 L 810,640 L 790,620 L 760,650 L 730,620 L 710,580 L 680,590 L 650,560 L 600,550 L 580,570 L 510,560 L 460,580 L 410,620 L 350,620 L 300,590 L 260,610 L 220,580 L 190,590 L 150,560 L 170,520 L 160,470 L 120,430 L 140,380 L 100,350 L 110,290 L 140,260 Z" />
+                  <path class="map-province-path highlighted" d="M 680,350 L 780,350 L 840,410 L 890,440 L 890,490 L 850,550 L 830,620 L 760,630 L 740,580 L 680,590 Z" />
+                  
+                  <!-- Stylized grid lines in the background -->
+                  <line x1="100" y1="100" x2="900" y2="100" stroke="rgba(255,255,255,0.02)" stroke-width="1"/>
+                  <line x1="100" y1="200" x2="900" y2="200" stroke="rgba(255,255,255,0.02)" stroke-width="1"/>
+                  <line x1="100" y1="300" x2="900" y2="300" stroke="rgba(255,255,255,0.02)" stroke-width="1"/>
+                  <line x1="100" y1="400" x2="900" y2="400" stroke="rgba(255,255,255,0.02)" stroke-width="1"/>
+                  <line x1="100" y1="500" x2="900" y2="500" stroke="rgba(255,255,255,0.02)" stroke-width="1"/>
+                  <line x1="100" y1="600" x2="900" y2="600" stroke="rgba(255,255,255,0.02)" stroke-width="1"/>
+                </svg>
+                <!-- Pins will be rendered dynamically by JS -->
+              </div>
+            </div>
+            <!-- Map Details Sidebar -->
+            <div class="map-sidebar-info">
+              <h3 class="filter-section-title" data-i18n="mapTitle">China Factory Mapping</h3>
+              <p style="font-size: 13px; color: var(--text-secondary);" data-i18n="clickPinTip">Click any pin to inspect the supplier's mini-card.</p>
+              
+              <div id="mapMiniCardWrapper" class="map-mini-card-wrapper">
+                <!-- Mini Card details display on click -->
+              </div>
+              
+              <div style="margin-top: 10px; border-top: 1px solid var(--border-color); padding-top: 16px;">
+                <h4 style="font-size: 12px; color: var(--accent-cyan); margin-bottom: 8px;" data-i18n="provinceList">Key Sourcing Provinces mapped:</h4>
+                <ul style="font-size: 12px; color: var(--text-secondary); list-style: none; display: flex; flex-direction: column; gap: 6px;">
+                  <li><i class="fa-solid fa-location-dot" style="color: #00e5ff; margin-right: 6px;"></i> <span data-i18n="guangdong">Guangdong (Electronics, Med, Furniture)</span></li>
+                  <li><i class="fa-solid fa-location-dot" style="color: #ffd700; margin-right: 6px;"></i> <span data-i18n="zhejiang">Zhejiang (Textile, Furniture, Packaging)</span></li>
+                  <li><i class="fa-solid fa-location-dot" style="color: #ff007f; margin-right: 6px;"></i> <span data-i18n="fujian">Fujian (Textile, Packaging)</span></li>
+                  <li><i class="fa-solid fa-location-dot" style="color: #3b82f6; margin-right: 6px;"></i> <span data-i18n="jiangsu">Jiangsu (Machinery, Medical)</span></li>
+                  <li><i class="fa-solid fa-location-dot" style="color: #10b981; margin-right: 6px;"></i> <span data-i18n="shandong">Shandong (Machinery)</span></li>
+                  <li><i class="fa-solid fa-location-dot" style="color: #8b5cf6; margin-right: 6px;"></i> <span data-i18n="hebei">Hebei (Glassware/Packaging)</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Sourcing Market Intelligence Sidebar (At Bottom of main column) -->
+      <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 24px; margin-top: 24px; position: relative;">
+        <h3 class="filter-section-title" style="color: var(--accent-cyan); margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-chart-line"></i>
+          <span data-i18n="marketIntelTitle">Market Intelligence</span>
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
+          <div>
+            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;" data-i18n="avgPrice">Average Price Range</div>
+            <div id="intelPriceRange" style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-top: 4px;">$0.05 - $48.00</div>
+          </div>
+          <div>
+            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;" data-i18n="typicalMoq">Typical MOQ Range</div>
+            <div id="intelMoqRange" style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-top: 4px;">100 - 5,000 units</div>
+          </div>
+          <div>
+            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;" data-i18n="topCities">Top Sourcing Hubs</div>
+            <div id="intelCities" style="font-size: 16px; font-weight: 700; color: var(--accent-teal); margin-top: 4px;">Shenzhen, Yiwu, Guangzhou</div>
+          </div>
+        </div>
+        <div style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed rgba(255, 255, 255, 0.08); font-size: 13px; color: var(--text-secondary); line-height: 1.5;">
+          <strong style="color: var(--accent-pink); margin-right: 6px;"><i class="fa-solid fa-circle-exclamation"></i> <span data-i18n="seasonTip">Sourcing Advice:</span></strong>
+          <span data-i18n="seasonTipDesc">Peak shipping season is Sep-Jan. Plan orders 3-4 months in advance of Chinese New Year (CNY) to avoid factory shutdowns.</span>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ==========================================
+       MODALS SECTION
+       ========================================== -->
+
+  <!-- 1. Supplier Details Modal / Bottom Sheet -->
+  <div id="supplierDetailsModal" class="modal-container">
+    <div class="modal-content">
+      <!-- Handle for Mobile Swipe Dismissal -->
+      <div class="bottom-sheet-drag-handle" id="bottomSheetHandle"></div>
+      
+      <button class="modal-close-btn" id="closeDetailsModalBtn">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      
+      <div class="modal-body">
+        <!-- Title and Badges -->
+        <div class="modal-title-row">
+          <div class="location-badge" id="modalLocBadge" style="margin-bottom: 8px;">
+            <i class="fa-solid fa-location-dot"></i> Guangdong, Shenzhen
+          </div>
+          <h2 id="modalSupplierName">Shenzhen NexaTech Electronics Co., Ltd.</h2>
+          <p style="font-size: 14px; color: var(--text-secondary);" id="modalSupplierNameZh">深圳奈克斯特电子有限公司</p>
+          <div class="badge-row" id="modalBadgeRow" style="margin-top: 12px;">
+            <!-- JS populated -->
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="modal-tabs">
+          <button class="modal-tab-btn active" data-tab="tab-overview" data-i18n="tabOverview">Overview</button>
+          <button class="modal-tab-btn" data-tab="tab-scorecard" data-i18n="tabScorecard">Scorecard</button>
+          <button class="modal-tab-btn" data-tab="tab-reviews" data-i18n="tabReviews">Reviews</button>
+          <button class="modal-tab-btn" data-tab="tab-contact" data-i18n="tabContact">Contact Panel</button>
+        </div>
+
+        <!-- Tab 1: Overview -->
+        <div id="tab-overview" class="modal-tab-content active">
+          <div class="supplier-specs" style="grid-template-columns: repeat(2, 1fr); padding: 16px; margin-bottom: 20px; font-size: 14px;">
+            <div class="spec-item">
+              <span class="spec-lbl" data-i18n="yearsLabel">Years in Business:</span>
+              <span class="spec-val" id="overviewYears">6 Years</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-lbl" data-i18n="respRateLabel">Response Rate:</span>
+              <span class="spec-val" id="overviewRespRate">99%</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-lbl" data-i18n="respTimeLabel">Response Time:</span>
+              <span class="spec-val" id="overviewRespTime">Within 1 hour</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-lbl" data-i18n="locLabel">Factory Location:</span>
+              <span class="spec-val" id="overviewLoc">Shenzhen, Guangdong</span>
+            </div>
+          </div>
+          
+          <h4 style="font-size: 14px; color: var(--accent-cyan); margin-bottom: 8px;" data-i18n="productsLabel">Main Products:</h4>
+          <p id="overviewProducts" style="font-size: 14px; color: var(--text-secondary); margin-bottom: 20px;">Phone Cases, Wireless Chargers, USB-Hubs</p>
+
+          <h4 style="font-size: 14px; color: var(--accent-cyan); margin-bottom: 8px;" data-i18n="certLabel">Certifications:</h4>
+          <div id="overviewCerts" style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <!-- Custom tags -->
+          </div>
+        </div>
+
+        <!-- Tab 2: Scorecard (Radar + Bars) -->
+        <div id="tab-tab-scorecard" class="modal-tab-content">
+          <div class="scorecard-tab-grid">
+            <div class="radar-chart-container">
+              <canvas id="radar-canvas" width="300" height="300"></canvas>
+            </div>
+            <div class="scorecard-bars" id="scorecardBarsContainer">
+              <!-- Dynamically populated progress bars -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Review System -->
+        <div id="tab-tab-reviews" class="modal-tab-content">
+          <div class="reviews-tab-grid">
+            <div class="rating-summary-box">
+              <div class="rating-summary-number" id="reviewsSummaryRating">4.9</div>
+              <div class="stars" style="justify-content: center; margin: 8px 0;" id="reviewsSummaryStars">
+                <!-- Stars -->
+              </div>
+              <div class="reviews-count" id="reviewsSummaryCount">238 Reviews</div>
+            </div>
+            <div class="rating-bars-box">
+              <div class="filter-section-title" data-i18n="starsBreakdown">Ratings Breakdown</div>
+              <!-- Simulated progress bars -->
+              <div class="rating-bar-line">
+                <span class="rating-bar-lbl">5★</span>
+                <div class="rating-bar-bg"><div class="rating-bar-fill" style="width: 88%;"></div></div>
+                <span>88%</span>
+              </div>
+              <div class="rating-bar-line">
+                <span class="rating-bar-lbl">4★</span>
+                <div class="rating-bar-bg"><div class="rating-bar-fill" style="width: 10%;"></div></div>
+                <span>10%</span>
+              </div>
+              <div class="rating-bar-line">
+                <span class="rating-bar-lbl">3★</span>
+                <div class="rating-bar-bg"><div class="rating-bar-fill" style="width: 2%;"></div></div>
+                <span>2%</span>
+              </div>
+            </div>
+          </div>
+          
+          <div style="background: rgba(0, 229, 255, 0.03); border: 1px solid var(--accent-cyan-glow); padding: 12px; border-radius: 8px; margin-top: 16px;">
+            <div style="font-size: 12px; color: var(--accent-cyan); font-weight: 700; margin-bottom: 4px;" data-i18n="buyerSentiment">AI Sentiment Summary</div>
+            <p style="font-size: 13px; color: var(--text-secondary);" id="modalSentimentDesc" data-i18n="buyerSentimentDesc">Buyers highly praise the quick sample shipments and certification documentation. Minor comments on peak-season shipping logistics delays.</p>
+          </div>
+
+          <div id="modalReviewsList" class="review-list">
+            <!-- Buyer reviews here -->
+          </div>
+        </div>
+
+        <!-- Tab 4: Contact & CRM Panel -->
+        <div id="tab-tab-contact" class="modal-tab-content">
+          <div class="contact-panel-grid">
+            <div class="channels-box">
+              <a href="#" target="_blank" class="channel-btn channel-btn-whatsapp" id="contactWhatsApp">
+                <i class="fa-brands fa-whatsapp"></i>
+                <div>
+                  <div style="font-weight: 700;" data-i18n="whatsappText">Chat on WhatsApp</div>
+                  <div style="font-size: 12px; color: var(--text-secondary);" id="contactWhatsAppNum">+86 138-0000-0000</div>
+                </div>
+              </a>
+              <div class="channel-btn channel-btn-wechat" style="cursor: pointer;" id="contactWeChatTrigger">
+                <i class="fa-brands fa-weixin"></i>
+                <div>
+                  <div style="font-weight: 700;" data-i18n="wechatQrText">Scan WeChat QR</div>
+                  <div style="font-size: 12px; color: var(--text-secondary);" id="contactWeChatId">WeChat ID: NexaTech_SZ</div>
+                </div>
+              </div>
+              <a href="#" target="_blank" class="channel-btn channel-btn-alibaba" id="contactAlibaba">
+                <i class="fa-solid fa-shop"></i>
+                <div>
+                  <div style="font-weight: 700;" data-i18n="alibabaProfile">Alibaba Profile</div>
+                  <div style="font-size: 12px; color: var(--text-secondary);">Gold Supplier 6 Years</div>
+                </div>
+              </a>
+            </div>
+            
+            <div class="wechat-qr-view" id="weChatQrBox">
+              <div class="wechat-qr-mock">
+                <!-- SVG mock WeChat QR Code -->
+                <svg width="120" height="120" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="100" height="100" fill="white"/>
+                  <!-- Core QR pattern blocks -->
+                  <rect x="5" y="5" width="20" height="20" fill="black"/>
+                  <rect x="10" y="10" width="10" height="10" fill="white"/>
+                  <rect x="75" y="5" width="20" height="20" fill="black"/>
+                  <rect x="80" y="10" width="10" height="10" fill="white"/>
+                  <rect x="5" y="75" width="20" height="20" fill="black"/>
+                  <rect x="10" y="80" width="10" height="10" fill="white"/>
+                  <!-- Abstract noise -->
+                  <rect x="35" y="15" width="5" height="10" fill="black"/>
+                  <rect x="45" y="5" width="10" height="5" fill="black"/>
+                  <rect x="60" y="25" width="15" height="5" fill="black"/>
+                  <rect x="30" y="40" width="40" height="5" fill="black"/>
+                  <rect x="15" y="50" width="10" height="15" fill="black"/>
+                  <rect x="50" y="50" width="25" height="10" fill="black"/>
+                  <rect x="40" y="70" width="15" height="15" fill="black"/>
+                  <rect x="75" y="75" width="15" height="15" fill="black"/>
+                </svg>
+              </div>
+              <span style="font-size: 11px; color: var(--text-secondary);" data-i18n="wechatQrText">Scan WeChat QR</span>
+            </div>
+          </div>
+
+          <!-- Email Inquiry Letter Generator (Inline in Contact Panel) -->
+          <div class="email-generator-section">
+            <h4 style="font-size: 14px; color: var(--accent-cyan); display: flex; align-items: center; justify-content: space-between;">
+              <span data-i18n="emailTemplateTitle">AI Inquiry Generator</span>
+              <button id="openInquiryBuilderBtn" class="copy-btn" style="padding: 4px 10px;" data-i18n="inquiryModalTitle">Inquiry Builder</button>
+            </h4>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;" data-i18n="emailTemplateIntro">This template is auto-generated based on your current search filters:</p>
+            <div class="email-template-box">
+              <pre class="email-content-pre" id="aiInquiryText">Loading Inquiry Template...</pre>
+              <div class="email-actions">
+                <button class="copy-btn" id="copyInquiryEnBtn" data-i18n="copyEn">Copy English</button>
+                <button class="copy-btn" id="copyInquiryZhBtn" data-i18n="copyZh">Copy Mandarin</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Inquiry Builder Modal -->
+  <div id="inquiryBuilderModal" class="modal-container">
+    <div class="modal-content" style="max-width: 600px;">
+      <button class="modal-close-btn" id="closeInquiryModalBtn">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="modal-body">
+        <div class="modal-title-row">
+          <h2 data-i18n="inquiryModalTitle">Inquiry Builder</h2>
+        </div>
+        <form id="inquiryForm" class="inquiry-form" onsubmit="return false;">
+          <div class="form-group">
+            <label for="iqProduct" data-i18n="prodNameForm">Product Name / Specs</label>
+            <input type="text" id="iqProduct" class="form-input" placeholder="e.g. Wireless Charger Fast Charging 15W" required>
+          </div>
+          <div class="form-group">
+            <label for="iqQty" data-i18n="qtyForm">Target Quantity</label>
+            <input type="number" id="iqQty" class="form-input" placeholder="e.g. 1000" required>
+          </div>
+          <div class="form-group">
+            <label for="iqPrice" data-i18n="targetPriceForm">Target Price (USD)</label>
+            <input type="text" id="iqPrice" class="form-input" placeholder="e.g. 2.50" required>
+          </div>
+          <div class="form-group">
+            <label for="iqReqs" data-i18n="requirementsForm">Special Requirements (Logo, custom color, certificate...)</label>
+            <textarea id="iqReqs" class="form-input" style="height: 80px; resize: none;" placeholder="e.g. Custom white logo on top cover, CE and RoHS certificates required."></textarea>
+          </div>
+          <button id="generateInquiryBtn" class="form-submit-btn" data-i18n="generateInquiryBtn">Generate AI Inquiry</button>
+        </form>
+
+        <!-- Generation Result (Collapsible block) -->
+        <div id="inquiryResultsBlock" style="margin-top: 20px; display: none;">
+          <div style="border-top: 1px solid var(--border-color); padding-top: 16px; margin-top: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <span style="font-size: 13px; font-weight: 600; color: var(--accent-cyan);" data-i18n="inquiryEnLabel">English Inquiry Letter</span>
+              <button class="copy-btn" id="copyFinalEnBtn" data-i18n="copyEn">Copy English</button>
+            </div>
+            <pre class="email-content-pre" style="max-height: 150px; background: var(--bg-primary); border: 1px solid var(--border-color); padding: 12px; border-radius: 8px;" id="finalInquiryEn"></pre>
+          </div>
+          
+          <div style="margin-top: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <span style="font-size: 13px; font-weight: 600; color: var(--accent-cyan);" data-i18n="inquiryZhLabel">Mandarin Chinese Inquiry Letter</span>
+              <button class="copy-btn" id="copyFinalZhBtn" data-i18n="copyZh">Copy Mandarin</button>
+            </div>
+            <pre class="email-content-pre" style="max-height: 150px; background: var(--bg-primary); border: 1px solid var(--border-color); padding: 12px; border-radius: 8px;" id="finalInquiryZh"></pre>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Supplier Comparison Modal -->
+  <div id="compareModal" class="modal-container">
+    <div class="modal-content" style="max-width: 900px;">
+      <button class="modal-close-btn" id="closeCompareModalBtn">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="modal-body">
+        <div class="modal-title-row">
+          <h2 data-i18n="compareModalTitle">Supplier Comparison Matrix</h2>
+        </div>
+        
+        <div class="comparison-table-wrapper">
+          <table class="comparison-table" id="comparisonTable">
+            <thead>
+              <!-- JS Populated headers -->
+            </thead>
+            <tbody>
+              <!-- JS Populated comparison rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       FLOATING ACTIONS BAR & CHATBOT
+       ========================================== -->
+
+  <!-- Floating Comparison Bar -->
+  <div id="compareFloatingBar" class="compare-floating-bar">
+    <div class="compare-text" id="compareFloatingText">Select up to 3 suppliers for comparison.</div>
+    <button id="compareFloatingActionBtn" class="compare-action-btn" data-i18n="compareBtn">Compare</button>
+  </div>
+
+  <!-- Floating AI Chat Assistant -->
+  <div class="chat-assistant-trigger" id="chatAssistantTrigger">
+    <i class="fa-solid fa-robot"></i>
+  </div>
+  
+  <div class="chat-assistant-window" id="chatAssistantWindow">
+    <div class="chat-header">
+      <div class="chat-header-title">
+        <i class="fa-solid fa-robot"></i>
+        <span data-i18n="botTitle">AI Sourcing Assistant</span>
+      </div>
+      <button class="chat-close-btn" id="closeChatBtn">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg bot" data-i18n="botWelcome">
+        Hello! I am your AI sourcing assistant. I have scanned the supplier database. Ask me anything in context of the current search results!
+      </div>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" class="chat-input" placeholder="Ask a question...">
+      <button id="chatSendBtn" class="chat-send-btn" data-i18n="botSend">Send</button>
+    </div>
+  </div>
+
+  <!-- Main JavaScript File -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
