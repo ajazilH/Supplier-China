@@ -1,4 +1,4 @@
-export const translations = {
+const translations = {
   en: {
     appTitle: "SINO SOURCE",
     appSubtitle: "AI-Powered Chinese Supplier Finder",

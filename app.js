@@ -1,6 +1,3 @@
-import { suppliers } from './data.js';
-import { translations } from './i18n.js';
-
 // Application State
 let currentLang = 'en';
 let activeCategory = 'all';
@@ -476,6 +473,18 @@ function initEventHandlers() {
     tradeAssuranceFilter.checked = false;
     onlineFilter.checked = false;
     document.querySelectorAll('.cert-checkbox').forEach(cb => cb.checked = false);
+    
+    // Reset category cards
+    activeCategory = 'all';
+    document.querySelectorAll('.category-card').forEach(c => c.classList.remove('active'));
+    const allCatCard = document.querySelector('.category-card[data-category="all"]');
+    if (allCatCard) allCatCard.classList.add('active');
+    
+    // Reset search query
+    searchInput.value = '';
+    searchQuery = '';
+    autocompleteDropdown.style.display = 'none';
+
     updateSliderLabelTexts();
     applyFiltersAndRender();
   });
@@ -1587,7 +1596,7 @@ function renderMapPins(activeList = suppliers) {
   // Clear any existing pins from the container (remove only pin elements, keep SVGs)
   document.querySelectorAll('.map-pin').forEach(pin => pin.remove());
   
-  if (mapViewPanel.style.display === 'none') return;
+  if (!mapToggleBtn.classList.contains('active')) return;
 
   const rect = chinaMapContainer.getBoundingClientRect();
   

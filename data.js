@@ -1,4 +1,4 @@
-export const suppliers = [
+const suppliers = [
   {
     id: 1,
     name: "Shenzhen NexaTech Electronics Co., Ltd.",
